@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitGuideUMAG - Tu Guía de Entrenamiento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gym-black': '#0a0a0a',
+                        'gym-dark': '#1a1a1a',
+                        'gym-gray': '#2a2a2a',
+                        'gym-red': '#dc2626',
+                        'gym-red-dark': '#991b1b',
+                        'gym-red-light': '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados estilo gimnasio */
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        }
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.3);
+        }
+        .exercise-card {
+            background: rgba(26, 26, 26, 0.95);
+            border: 1px solid #dc2626;
+            backdrop-filter: blur(10px);
+        }
+        .day-selected {
+            background-color: #dc2626;
+            color: white;
+            border-color: #dc2626;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+        
+        .dia-checkbox input:checked + div {
+            background-color: #dc2626 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+        
+        /* Estilo para todos los checkboxes y radio buttons */
+        input[type="checkbox"]:checked + div,
+        input[type="radio"]:checked + div {
+            background-color: #dc2626 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        /* Botones con efecto hover mejorado */
+        .bg-gym-red:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        /* Enlaces hover */
+        .hover\\:text-gym-red:hover {
+            text-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+            transition: all 0.3s ease;
+        }
+        .plan-result {
+            background: linear-gradient(135deg, #1a1a1a 0%, #dc2626 100%);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        .text-gym-red {
+            color: #dc2626;
+        }
+        .bg-gym-black {
+            background-color: #0a0a0a;
+        }
+        .bg-gym-dark {
+            background-color: #1a1a1a;
+        }
+        .bg-gym-red {
+            background-color: #dc2626;
+        }
+        .hover\:bg-gym-red-dark:hover {
+            background-color: #991b1b;
+        }
+        .border-gym-red {
+            border-color: #dc2626;
+        }
+    </style>
+</head>
+<body class="bg-gym-black">
+    <!-- Header -->
+    <header class="bg-gym-black text-white shadow-lg border-b border-gym-red">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <img src="C:/Users/mytho/OneDrive/Imágenes/logo-umag.png" alt="Logo UMAG" class="h-20">
+                    <span class="text-2xl font-bold text-gym-red">FitGuideUMAG</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#inicio" class="text-white hover:text-gym-red transition-colors">Inicio</a>
+                    <a href="#ejercicios" class="text-white hover:text-gym-red transition-colors">Ejercicios</a>
+                    <a href="#nutricion" class="text-white hover:text-gym-red transition-colors">Nutrición</a>
+                    <a href="#planificador" class="text-white hover:text-gym-red transition-colors">Mi Plan</a>
+                    
+                    <!-- Menú de Usuario Simplificado -->
+                    <div class="relative ml-4" id="user-menu">
+                        <button id="user-menu-button" class="flex items-center space-x-2 text-white hover:text-gym-red focus:outline-none transition-colors">
+                            <i class="fas fa-user-circle text-2xl"></i>
+                            <span id="username-display">Ingresa tu nombre</span>
+                        </button>
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-gym-dark rounded-md shadow-lg py-1 z-50 border border-gym-red">
+                            <div class="p-4">
+                                <label class="block text-sm font-medium text-white mb-1">Tu nombre</label>
+                                <input type="text" id="user-name-input" 
+                                       class="w-full rounded-md border-gym-red bg-gym-gray text-white shadow-sm focus:border-gym-red focus:ring-gym-red">
+                                <button id="save-name-btn" 
+                                       class="mt-2 w-full bg-gym-red text-white py-1 px-4 rounded-md hover:bg-gym-red-dark text-sm transition-colors">
+                                    Guardar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-btn" class="text-white focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="md:hidden hidden mt-4 space-y-2">
+                <a href="#inicio" class="block py-2 hover:bg-gym-red px-4 rounded text-white transition-colors">Inicio</a>
+                <a href="#ejercicios" class="block py-2 hover:bg-gym-red px-4 rounded text-white transition-colors">Ejercicios</a>
+                <a href="#nutricion" class="block py-2 hover:bg-gym-red px-4 rounded text-white transition-colors">Nutrición</a>
+                <a href="#planificador" class="block py-2 hover:bg-gym-red px-4 rounded text-white transition-colors">Mi Plan</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="relative bg-gradient-to-r from-gym-black to-gym-dark text-white py-20 border-b border-gym-red">
+        <!-- Imagen de fondo de gym -->
+        <div class="absolute inset-0 opacity-20">
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
+                 alt="Gym background" 
+                 class="w-full h-full object-cover">
+        </div>
+        
+        <!-- Contenido sobre la imagen -->
+        <div class="relative z-10 container mx-auto px-6 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 text-gym-red drop-shadow-lg">Transforma tu cuerpo, transforma tu vida</h1>
+            <p class="text-xl mb-8 drop-shadow-md">Guías de entrenamiento y nutrición personalizadas para alcanzar tus metas</p>
+            <a href="#planificador" class="bg-gym-red text-white px-8 py-3 rounded-full font-bold hover:bg-gym-red-dark transition-all duration-300 transform hover:scale-105 shadow-lg">Comenzar Ahora</a>
+        </div>
+    </section>
+
+    <!-- Sección de Ejercicios -->
+    <section id="ejercicios" class="py-16 bg-gym-dark">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gym-red">Tipos de Entrenamiento</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card Fuerza -->
+                <div class="exercise-card rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 card-hover">
+                    <div class="h-48 bg-gym-red flex items-center justify-center">
+                        <i class="fas fa-dumbbell text-6xl text-white"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-gym-red">Fuerza</h3>
+                        <p class="text-gray-300 mb-4">Desarrolla músculo y aumenta tu fuerza con nuestros programas de entrenamiento de fuerza progresiva.</p>
+                        <button onclick="mostrarEjercicios('fuerza')" class="text-gym-red font-semibold hover:text-gym-red-light transition-colors">Ver rutas →</button>
+                    </div>
+                </div>
+
+                <!-- Card Resistencia -->
+                <div class="exercise-card rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 card-hover">
+                    <div class="h-48 bg-gym-gray flex items-center justify-center">
+                        <i class="fas fa-running text-6xl text-white"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-gym-red">Resistencia</h3>
+                        <p class="text-gray-300 mb-4">Mejora tu capacidad cardiovascular y resistencia con ejercicios específicos para aguantar más tiempo.</p>
+                        <button onclick="mostrarEjercicios('resistencia')" class="text-gym-red font-semibold hover:text-gym-red-light transition-colors">Ver rutas →</button>
+                    </div>
+                </div>
+
+                <!-- Card Velocidad -->
+                <div class="exercise-card rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 card-hover">
+                    <div class="h-48 bg-gym-dark flex items-center justify-center border border-gym-red">
+                        <i class="fas fa-bolt text-6xl text-gym-red"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-3 text-gym-red">Velocidad</h3>
+                        <p class="text-gray-300 mb-4">Aumenta tu rapidez y agilidad con ejercicios de velocidad y potencia explosiva.</p>
+                        <button onclick="mostrarEjercicios('velocidad')" class="text-gym-red font-semibold hover:text-gym-red-light transition-colors">Ver rutas →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Nutrición -->
+    <section id="nutricion" class="py-16 bg-gym-black">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gym-red">Nutrición y Alimentación</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-gym-red">Recomendaciones Nutricionales</h3>
+                    <p class="text-gray-300 mb-6">Selecciona tu objetivo nutricional para obtener recomendaciones personalizadas:</p>
+                    
+                    <div class="mb-6 space-y-4">
+                        <div class="p-4 bg-gym-dark rounded-lg shadow border border-gym-red">
+                            <h4 class="font-bold mb-2 text-lg text-gym-red">Aumentar Masa Muscular</h4>
+                            <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                                <li>Proteínas: Pechuga de pollo, pescado, huevos, carne magra</li>
+                                <li>Carbohidratos: Arroz integral, avena, batata, quinoa</li>
+                                <li>Grasas saludables: Aguacate, frutos secos, aceite de oliva</li>
+                                <li>Recomendación: 2g de proteína por kg de peso corporal</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="p-4 bg-gym-dark rounded-lg shadow border border-gym-red">
+                            <h4 class="font-bold mb-2 text-lg text-gym-red">Definición Muscular</h4>
+                            <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                                <li>Proteínas magras: Pechuga de pavo, claras de huevo, pescado blanco</li>
+                                <li>Fibras: Brócoli, espinacas, espárragos, coliflor</li>
+                                <li>Grasas saludables: Semillas de chía, nueces, aceite de coco</li>
+                                <li>Hidratación: Mínimo 2-3 litros de agua al día</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="p-4 bg-gym-dark rounded-lg shadow border border-gym-red">
+                            <h4 class="font-bold mb-2 text-lg text-gym-red">Energía y Resistencia</h4>
+                            <ul class="list-disc pl-5 space-y-1 text-gray-300">
+                                <li>Carbohidratos complejos: Avena, arroz integral, quinoa, frutas</li>
+                                <li>Proteínas de absorción media: Huevos, pescado, legumbres</li>
+                                <li>Grasas insaturadas: Aguacate, frutos secos, aceitunas</li>
+                                <li>Hidratación con electrolitos para entrenamientos largos</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gym-dark p-6 rounded-lg shadow-lg sticky top-4 border border-gym-red">
+                    <h4 class="text-xl font-bold mb-4 text-gym-red">Calculadora de Macronutrientes</h4>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-300 mb-2">Selecciona tu objetivo:</label>
+                        <select id="objetivo-nutricional" class="w-full p-2 border rounded-lg mb-4 bg-gym-gray text-white border-gym-red">
+                            <option value="musculo">Aumentar Masa Muscular</option>
+                            <option value="definicion">Definición Muscular</option>
+                            <option value="energia">Energía y Resistencia</option>
+                        </select>
+                        
+                        <div class="space-y-4 mb-4">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm font-medium text-gym-red">Proteínas</span>
+                                    <span id="proteina-porcentaje" class="text-sm font-medium text-gray-300">30%</span>
+                                </div>
+                                <div class="w-full bg-gym-gray rounded-full h-2.5">
+                                    <div id="proteina-barra" class="bg-gym-red h-2.5 rounded-full" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm font-medium text-gym-red">Carbohidratos</span>
+                                    <span id="carbo-porcentaje" class="text-sm font-medium text-gray-300">40%</span>
+                                </div>
+                                <div class="w-full bg-gym-gray rounded-full h-2.5">
+                                    <div id="carbo-barra" class="bg-gym-red h-2.5 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-sm font-medium text-gym-red">Grasas</span>
+                                    <span id="grasa-porcentaje" class="text-sm font-medium text-gray-300">30%</span>
+                                </div>
+                                <div class="w-full bg-gym-gray rounded-full h-2.5">
+                                    <div id="grasa-barra" class="bg-gym-red h-2.5 rounded-full" style="width: 30%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="recomendaciones-especificas" class="mt-6 p-4 bg-gym-black rounded-lg border border-gym-red">
+                            <h5 class="font-bold mb-2 text-gym-red">Recomendaciones específicas:</h5>
+                            <ul id="lista-recomendaciones" class="list-disc pl-5 space-y-1 text-sm text-gray-300">
+                                <li>Selecciona un objetivo para ver recomendaciones</li>
+                            </ul>
+                        </div>
+                        
+                        <button onclick="mostrarEjemplosComida()" class="mt-4 w-full bg-gym-red text-white py-2 rounded-lg hover:bg-gym-red-dark transition-colors">
+                            Ver ejemplos de comidas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Planificador de Entrenamiento -->
+    <section id="planificador" class="py-12 bg-gradient-to-b from-gym-dark to-gym-black">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gym-red mb-2">Crea tu Plan de Entrenamiento</h2>
+                <p class="text-gray-300">Selecciona tu objetivo y los días de entrenamiento</p>
+            </div>
+            
+            <div class="bg-gym-dark rounded-xl shadow-lg overflow-hidden border border-gym-red">
+                <div class="p-6 md:p-8">
+                    <form id="form-plan" class="space-y-6">
+                        <!-- Objetivo del Entrenamiento -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-3">¿Cuál es tu objetivo principal?</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <label class="flex-1">
+                                    <input type="radio" name="objetivo" value="fuerza" class="sr-only peer">
+                                    <div class="p-4 border-2 rounded-lg cursor-pointer text-center peer-checked:border-gym-red peer-checked:bg-gym-red hover:bg-gym-gray transition-colors">
+                                        <i class="fas fa-dumbbell text-2xl text-gym-red mb-2"></i>
+                                        <div class="font-medium text-white">Fuerza</div>
+                                        <p class="text-xs text-gray-500">Aumentar masa muscular</p>
+                                    </div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="objetivo" value="resistencia" class="sr-only peer">
+                                    <div class="p-4 border-2 rounded-lg cursor-pointer text-center peer-checked:border-gym-red peer-checked:bg-gym-red hover:bg-gym-gray transition-colors">
+                                        <i class="fas fa-running text-2xl text-gym-red mb-2"></i>
+                                        <div class="font-medium text-white">Resistencia</div>
+                                        <p class="text-xs text-gray-400">Mejorar condición física</p>
+                                    </div>
+                                </label>
+                                <label class="flex-1">
+                                    <input type="radio" name="objetivo" value="velocidad" class="sr-only peer">
+                                    <div class="p-4 border-2 rounded-lg cursor-pointer text-center peer-checked:border-gym-red peer-checked:bg-gym-red hover:bg-gym-gray transition-colors">
+                                        <i class="fas fa-bolt text-2xl text-gym-red mb-2"></i>
+                                        <div class="font-medium text-white">Velocidad</div>
+                                        <p class="text-xs text-gray-400">Aumentar agilidad</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Días de Entrenamiento -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-3">Selecciona tus días de entrenamiento</label>
+                            <div class="grid grid-cols-7 gap-2">
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="lunes" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Lun</span>
+                                    </div>
+                                </label>
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="martes" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Mar</span>
+                                    </div>
+                                </label>
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="miercoles" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Mié</span>
+                                    </div>
+                                </label>
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="jueves" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Jue</span>
+                                    </div>
+                                </label>
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="viernes" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Vie</span>
+                                    </div>
+                                </label>
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="sabado" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Sáb</span>
+                                    </div>
+                                </label>
+                                <label class="dia-checkbox">
+                                    <input type="checkbox" name="dias" value="domingo" class="hidden">
+                                    <div class="flex flex-col items-center p-2 border-2 rounded-lg cursor-pointer hover:bg-gym-gray text-white transition-colors">
+                                        <span class="text-sm font-medium">Dom</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="mt-4 flex items-center justify-between">
+                                <div class="bg-gym-dark p-3 rounded-lg border border-gym-red">
+                                    <p class="text-xs text-gym-red">Días seleccionados</p>
+                                    <p class="text-xl font-bold text-white"><span id="dias-seleccionados">0</span>/7</p>
+                                </div>
+                                <button type="button" id="generar-plan-btn" class="bg-gym-red hover:bg-gym-red-dark text-white font-medium py-2 px-6 rounded-lg transition duration-200">
+                                    Generar Plan
+                                </button>
+                            </div>
+                                            <p id="plan-duracion" class="text-xl font-bold text-gray-900">0 min</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="plan-calendario" class="space-y-3">
+                                        <!-- Los días del plan se insertarán aquí dinámicamente -->
+                                    </div>
+                                    
+                                    <div class="mt-6 pt-4 border-t border-gray-200">
+                                        <h5 class="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                            <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                                            Recomendación
+                                        </h5>
+                                        <p id="plan-consejo" class="text-sm text-gray-600">Completa el formulario para ver recomendaciones personalizadas.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gym-dark p-4 rounded-lg border border-gym-red">
+                                <div class="flex">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-info-circle text-gym-red text-xl"></i>
+                                    </div>
+                                    <div class="ml-3">
+                                        <h4 class="text-sm font-medium text-gym-red">¿Cómo usar este plan?</h4>
+                                        <div class="mt-1 text-sm text-gray-300">
+                                            <p class="mb-1">• Sigue el orden de los ejercicios</p>
+                                            <p class="mb-1">• Descansa 60-90 segundos entre series</p>
+                                            <p>• Aumenta el peso gradualmente cada semana</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Resultados del Plan -->
+    <section id="plan-resultado" class="py-12 bg-gray-50 hidden">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">Tu Plan de Entrenamiento</h2>
+                <p class="text-gray-600">Aquí tienes tu plan personalizado</p>
+            </div>
+            <div id="plan-contenido"></div>
+            
+            <!-- Calendario de entrenamiento -->
+            <div id="calendario-entrenamiento" class="mt-8 hidden">
+                <h3 class="text-xl font-bold mb-4">Calendario Semanal</h3>
+                <div id="dias-calendario" class="grid grid-cols-7 gap-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center hidden">
+        <i id="toast-icon" class="fas fa-check-circle mr-2"></i>
+        <span id="toast-message">Mensaje de notificación</span>
+    </div>
+
+    <!-- Sección de Plan Detallado (se muestra al generar el plan) -->
+    <div id="plan-detallado" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white border-b border-gray-200 p-6">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900">Tu Plan de Entrenamiento</h3>
+                    <button id="cerrar-plan" class="text-gray-400 hover:text-gray-500">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-2">
+                    <span id="plan-detalle-nivel" class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">Nivel</span>
+                    <span id="plan-detalle-objetivo" class="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">Objetivo</span>
+                    <span id="plan-detalle-duracion" class="px-3 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded-full">Duración</span>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div id="plan-detalle-contenido">
+                    <!-- El contenido detallado del plan se insertará aquí -->
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4">Consejos para el Éxito</h4>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h5 class="font-medium text-gray-900 mb-2 flex items-center">
+                                <i class="fas fa-utensils text-green-500 mr-2"></i>
+                                Nutrición
+                            </h5>
+                            <ul class="text-sm text-gray-600 space-y-1 list-disc pl-5">
+                                <li>Consume proteínas en cada comida</li>
+                                <li>Mantente hidratado durante el día</li>
+                                <li>Incluye carbohidratos complejos</li>
+                                <li>No olvides las grasas saludables</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h5 class="font-medium text-gray-900 mb-2 flex items-center">
+                                <i class="fas fa-moon text-indigo-500 mr-2"></i>
+                                Recuperación
+                            </h5>
+                            <ul class="text-sm text-gray-600 space-y-1 list-disc pl-5">
+                                <li>Duerme 7-9 horas por noche</li>
+                                <li>Incluye días de descanso activo</li>
+                                <li>Estira después de entrenar</li>
+                                <li>Escucha a tu cuerpo</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex flex-col sm:flex-row justify-end gap-3">
+                    <button id="imprimir-plan" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center justify-center">
+                        <i class="fas fa-print mr-2"></i> Imprimir Plan
+                    </button>
+                    <button id="guardar-plan" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center">
+                        <i class="fas fa-save mr-2"></i> Guardar en Mi Perfil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notificación -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50">
+        <div class="flex items-center">
+            <i id="toast-icon" class="fas fa-info-circle mr-2"></i>
+            <span id="toast-message">Mensaje de notificación</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <img src="C:/Users/mytho/OneDrive/Imágenes/logo-umag.png" alt="Logo UMAG" class="h-20">
+                        <h3 class="text-xl font-bold">FitGuideUMAG</h3>
+                    </div>
+                    <p class="text-gray-400">Universidad de Magallanes</p>
+                    <p class="text-gray-400">Tu guía completa para alcanzar tus metas de fitness de manera efectiva y saludable.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Desarrolladores</h4>
+                    <p class="text-gray-400">Profesores de Pedagogía en Educación Física:</p>
+                    <ul class="space-y-1 mt-2">
+                        <li class="text-gray-400">• Andrés Alexis Caro Navarro</li>
+                        <li class="text-gray-400">• Bryan Nicolás Bahamonde Pezo</li>
+                        <li class="text-gray-400">• Fernanda Nícol Oyarzún Paillamán</li>
+                        <li class="text-gray-400">• Cristóbal Patricio</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-12 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 FitGuideUMAG - Universidad de Magallanes. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/user.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
